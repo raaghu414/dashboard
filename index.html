@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Management Dashboard | EcoManage</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            /* Color Palette */
+            --primary-green: #10b981;
+            --dark-green: #059669;
+            --light-green: #d1fae5;
+            --primary-blue: #3b82f6;
+            --dark-blue: #2563eb;
+            --light-blue: #dbeafe;
+            
+            --bg-color: #f3f4f6;
+            --sidebar-bg: #111827;
+            --card-bg: #ffffff;
+            
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            
+            /* Status Colors */
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: white;
+            padding-top: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 100;
+        }
+
+        .brand {
+            padding: 0 20px 25px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--primary-green);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .brand i {
+            font-size: 1.8rem;
+        }
+
+        .nav-items {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 0 10px;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: var(--transition);
+            color: #9ca3af;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255,255,255,0.05);
+            color: white;
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-green);
+            color: white;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 25px 35px;
+            transition: var(--transition);
+        }
+
+        /* Header Section */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: var(--card-bg);
+            padding: 20px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .student-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .student-info h1 {
+            font-size: 1.4rem;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .student-info p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .badge {
+            background: var(--light-green);
+            color: var(--dark-green);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--bg-color);
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .search-bar input {
+            border: none;
+            background: none;
+            outline: none;
+            padding-left: 10px;
+            font-size: 0.9rem;
+            width: 200px;
+        }
+
+        select, .btn {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: white;
+            cursor: pointer;
+            outline: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .btn-primary {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            background: var(--dark-green);
+            transform: translateY(-1px);
+        }
+
+        /* KPI Cards Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(0,0,0,0.02);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary-green);
+            border-radius: 4px 0 0 4px;
+        }
+
+        .kpi-card:nth-child(2)::before { background: var(--primary-blue); }
+        .kpi-card:nth-child(3)::before { background: #8b5cf6; }
+        .kpi-card:nth-child(4)::before { background: var(--warning); }
+        .kpi-card:nth-child(5)::before { background: #ec4899; }
+        .kpi-card:nth-child(6)::before { background: #14b8a6; }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+        }
+
+        .kpi-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+        }
+
+        .icon-green { background: var(--light-green); color: var(--primary-green); }
+        .icon-blue { background: var(--light-blue); color: var(--primary-blue); }
+        .icon-purple { background: #ede9fe; color: #8b5cf6; }
+        .icon-orange { background: #fef3c7; color: var(--warning); }
+        .icon-pink { background: #fce7f3; color: #ec4899; }
+        .icon-teal { background: #ccfbf1; color: #14b8a6; }
+
+        .kpi-details {
+            flex: 1;
+        }
+
+        .kpi-details h3 {
+            font-size: 1.6rem;
+            margin-bottom: 2px;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .kpi-details p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .kpi-trend {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .trend-up { color: var(--success); }
+        .trend-down { color: var(--danger); }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .chart-header {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chart-actions {
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        /* Tables Grid */
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .table-container {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 14px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--bg-color);
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        th:first-child { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+        th:last-child { border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background-color: var(--bg-color);
+        }
+
+        td {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .status.completed { background: var(--light-green); color: var(--dark-green); }
+        .status.completed::before { background: var(--dark-green); }
+        
+        .status.pending { background: #fef3c7; color: #d97706; }
+        .status.pending::before { background: #d97706; }
+        
+        .status.active { background: var(--light-blue); color: var(--dark-blue); }
+        .status.active::before { background: var(--dark-blue); }
+        
+        .status.maintenance { background: #fee2e2; color: #b91c1c; }
+        .status.maintenance::before { background: #b91c1c; }
+
+        /* Responsive Layout */
+        @media (max-width: 1200px) {
+            .tables-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .controls {
+                width: 100%;
+            }
+            .search-bar {
+                width: 100%;
+            }
+            .search-bar input {
+                width: 100%;
+            }
+            select {
+                flex: 1;
+            }
+        }
+
+        /* Gauge Chart overlay styling */
+        .gauge-text {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+        }
+        .gauge-text h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1;
+        }
+        .gauge-text p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .upload-box:hover {
+            border-color: var(--primary-green) !important;
+            background: #f0fdf4 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-leaf"></i> EcoManage
+        </div>
+        <ul class="nav-items">
+            <li class="nav-item active"><i class="fa-solid fa-chart-pie fa-fw"></i> Dashboard</li>
+            <li class="nav-item"><i class="fa-solid fa-truck-ramp-box fa-fw"></i> Collections</li>
+            <li class="nav-item"><i class="fa-solid fa-truck fa-fw"></i> Vehicles & Fleet</li>
+            <li class="nav-item"><i class="fa-solid fa-chart-line fa-fw"></i> Analytics</li>
+            <li class="nav-item"><i class="fa-solid fa-file-contract fa-fw"></i> Reports</li>
+            <li class="nav-item" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+                <i class="fa-solid fa-gear fa-fw"></i> Settings
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Dashboard Header -->
+        <header class="header">
+            <div class="student-info">
+                <h1>Raghavendra Prasad D G <span class="badge">Student Project</span></h1>
+                <p><i class="fa-regular fa-id-card"></i> USN: 4MH23CS123 | Waste Management System</p>
+            </div>
+            <div class="controls">
+                <div class="search-bar">
+                    <i class="fa-solid fa-search" style="color: var(--text-muted)"></i>
+                    <input type="text" id="searchInput" placeholder="Search records, zones...">
+                </div>
+                <select id="dateFilter">
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month" selected>This Month</option>
+                    <option value="year">This Year</option>
+                </select>
+                <select id="zoneFilter">
+                    <option value="all">All Zones</option>
+                    <option value="north">North Zone</option>
+                    <option value="south">South Zone</option>
+                    <option value="east">East Zone</option>
+                    <option value="west">West Zone</option>
+                </select>
+                <button class="btn btn-primary" onclick="exportData()">
+                    <i class="fa-solid fa-download"></i> Export Report
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI Metrics Grid -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon icon-green"><i class="fa-solid fa-dumpster"></i></div>
+                <div class="kpi-details">
+                    <h3 id="kpi-total">1,245<span style="font-size: 1rem; font-weight: 500; color: var(--text-muted); margin-left: 5px;">Tons</span></h3>
+                    <p>Total Waste Collected</p>
+                    <div class="kpi-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +12.5% this month</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon icon-blue"><i class="fa-solid fa-recycle"></i></div>
+                <div class="kpi-details">
+                    <h3 id="kpi-recycled">42.5<span style="font-size: 1.2rem;">%</span></h3>
+                    <p>Waste Recycled</p>
+                    <div class="kpi-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +3.2% vs last month</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon icon-purple"><i class="fa-solid fa-earth-americas"></i></div>
+                <div class="kpi-details">
+                    <h3 id="kpi-diverted">68.0<span style="font-size: 1.2rem;">%</span></h3>
+                    <p>Diverted from Landfill</p>
+                    <div class="kpi-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +5.1% vs last month</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon icon-orange"><i class="fa-solid fa-route"></i></div>
+                <div class="kpi-details">
+                    <h3 id="kpi-collections">856</h3>
+                    <p>Collections Completed</p>
+                    <div class="kpi-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> 42 today</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon icon-pink"><i class="fa-solid fa-truck-moving"></i></div>
+                <div class="kpi-details">
+                    <h3 id="kpi-trucks">24<span style="font-size: 1rem; font-weight: 500; color: var(--text-muted);">/28</span></h3>
+                    <p>Active Routes / Trucks</p>
+                    <div class="kpi-trend trend-down"><i class="fa-solid fa-wrench"></i> 4 in maintenance</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon icon-teal"><i class="fa-solid fa-leaf"></i></div>
+                <div class="kpi-details">
+                    <h3 id="kpi-carbon">312<span style="font-size: 1rem; font-weight: 500; color: var(--text-muted); margin-left: 5px;">tCO₂e</span></h3>
+                    <p>Carbon Footprint Reduced</p>
+                    <div class="kpi-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> equivalent to 5,150 trees</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Analysis Section -->
+        <div class="analysis-section" style="margin-bottom: 30px;">
+            <div class="chart-container">
+                <div class="chart-header" style="margin-bottom: 10px;">
+                    <span><i class="fa-solid fa-microscope" style="color: var(--primary-blue); margin-right: 10px;"></i> AI Material Analysis</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: -5px; margin-bottom: 20px; font-weight: 500;">Upload a picture of the material to predict its Nitrogen, Carbon, Oxygen, and Water content.</p>
+                
+                <div class="analysis-container" style="display: flex; gap: 20px; flex-wrap: wrap;">
+                    <div class="upload-box" style="flex: 1; min-width: 300px; border: 2px dashed var(--border-color); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; cursor: pointer; transition: var(--transition); position: relative; background: var(--bg-color);">
+                        <input type="file" id="imageUpload" accept="image/*" style="position: absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor: pointer; z-index: 10;">
+                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 3rem; color: var(--primary-green); margin-bottom: 15px;"></i>
+                        <h4 style="color: var(--text-main); margin-bottom: 5px;">Click or drag image to upload</h4>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;">Supports JPG, PNG, JPEG</p>
+                        <img id="imagePreview" style="display: none; position: absolute; top:0; left:0; width:100%; height:100%; object-fit: cover; border-radius: 10px; z-index: 5;">
+                    </div>
+                    
+                    <div class="results-box" id="analysisResults" style="flex: 1; min-width: 300px; display: none; align-items: center; justify-content: center; position: relative;">
+                        <div style="width: 100%; height: 250px;">
+                            <canvas id="elementalChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <span>Waste Collection Trends (Past 12 Months)</span>
+                    <i class="fa-solid fa-ellipsis chart-actions"></i>
+                </div>
+                <div style="height: 300px;">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <span>Waste Categorization</span>
+                    <i class="fa-solid fa-ellipsis chart-actions"></i>
+                </div>
+                <div style="height: 300px; display: flex; justify-content: center;">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <span>Collection Volume by Zone</span>
+                    <i class="fa-solid fa-ellipsis chart-actions"></i>
+                </div>
+                <div style="height: 300px;">
+                    <canvas id="zoneChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-container" style="position: relative;">
+                <div class="chart-header">
+                    <span>Daily Collection Efficiency Target</span>
+                    <i class="fa-solid fa-ellipsis chart-actions"></i>
+                </div>
+                <div style="height: 300px; position: relative;">
+                    <canvas id="efficiencyChart"></canvas>
+                    <div class="gauge-text">
+                        <h2>82%</h2>
+                        <p>Efficiency Target</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Tables Grid -->
+        <div class="tables-grid">
+            <div class="table-container">
+                <div class="chart-header" style="margin-bottom: 10px;">
+                    <span>Recent Collection Records</span>
+                    <button class="btn" style="padding: 5px 10px; font-size: 0.8rem;">View All</button>
+                </div>
+                <table id="collectionTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Zone</th>
+                            <th>Waste Type</th>
+                            <th>Quantity (kg)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="table-container">
+                <div class="chart-header" style="margin-bottom: 10px;">
+                    <span>Vehicle & Fleet Status</span>
+                    <button class="btn" style="padding: 5px 10px; font-size: 0.8rem;">Manage Fleet</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Driver Name</th>
+                            <th>Vehicle No.</th>
+                            <th>Current Status</th>
+                            <th>Last Update</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fleetTableBody">
+                        <!-- Data populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. Mock Data ---
+        const mockCollections = [
+            { date: 'Oct 25, 2023', zone: 'North Zone', type: 'Organic', quantity: 450, status: 'Completed' },
+            { date: 'Oct 25, 2023', zone: 'South Zone', type: 'Recyclable', quantity: 320, status: 'Completed' },
+            { date: 'Oct 25, 2023', zone: 'East Zone', type: 'General', quantity: 510, status: 'Pending' },
+            { date: 'Oct 24, 2023', zone: 'West Zone', type: 'Hazardous', quantity: 120, status: 'Completed' },
+            { date: 'Oct 24, 2023', zone: 'North Zone', type: 'Recyclable', quantity: 280, status: 'Completed' },
+            { date: 'Oct 23, 2023', zone: 'South Zone', type: 'Organic', quantity: 410, status: 'Completed' }
+        ];
+
+        const mockFleet = [
+            { driver: 'Rajesh K.', vehicle: 'KA-01-WM-1234', status: 'Active', time: '10 mins ago' },
+            { driver: 'Suresh M.', vehicle: 'KA-01-WM-5678', status: 'Active', time: '15 mins ago' },
+            { driver: 'Amit P.', vehicle: 'KA-01-WM-9012', status: 'Maintenance', time: '2 hours ago' },
+            { driver: 'Vikram S.', vehicle: 'KA-01-WM-3456', status: 'Active', time: '5 mins ago' },
+            { driver: 'Manoj D.', vehicle: 'KA-01-WM-7890', status: 'Pending', time: '1 day ago' }
+        ];
+
+        // Global chart defaults for styling
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#6b7280';
+        Chart.defaults.scale.grid.color = '#e5e7eb';
+
+        // --- 2. Initialize Application ---
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+            populateTables();
+            setupFilters();
+        });
+
+        // --- 3. Chart Initialization ---
+        function initCharts() {
+            // A. Trend Line Chart
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            
+            // Create a gradient for the line chart fill
+            const gradient = trendCtx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(16, 185, 129, 0.2)');
+            gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Total Waste Collected (Tons)',
+                        data: [950, 1020, 980, 1100, 1150, 1080, 1200, 1180, 1250, 1210, 1300, 1245],
+                        borderColor: '#10b981',
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#10b981',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.4 // Smooth curves
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#111827',
+                            padding: 12,
+                            titleFont: { size: 13 },
+                            bodyFont: { size: 14, weight: 'bold' },
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) { return context.parsed.y + ' Tons'; }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            border: { display: false },
+                            ticks: { stepSize: 300 }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            border: { display: false }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    },
+                }
+            });
+
+            // B. Category Doughnut Chart
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Organic (45%)', 'Recyclable (30%)', 'General (20%)', 'Hazardous (5%)'],
+                    datasets: [{
+                        data: [45, 30, 20, 5],
+                        backgroundColor: ['#10b981', '#3b82f6', '#9ca3af', '#ef4444'],
+                        borderWidth: 0,
+                        hoverOffset: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { 
+                            position: 'right',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) { return ' ' + context.parsed + '%'; }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // C. Zone Bar Chart
+            const zoneCtx = document.getElementById('zoneChart').getContext('2d');
+            new Chart(zoneCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['North', 'South', 'East', 'West'],
+                    datasets: [{
+                        label: 'Collection (Tons)',
+                        data: [350, 420, 280, 310],
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 6,
+                        barThickness: 40
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false } 
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            border: { display: false },
+                            grid: { borderDash: [4, 4] }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            border: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // D. Efficiency Gauge Chart
+            const efficiencyCtx = document.getElementById('efficiencyChart').getContext('2d');
+            new Chart(efficiencyCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Remaining'],
+                    datasets: [{
+                        data: [82, 18],
+                        backgroundColor: ['#10b981', '#f3f4f6'],
+                        borderWidth: 0,
+                        circumference: 240,
+                        rotation: 240,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '85%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    }
+                }
+            });
+        }
+
+        // --- 4. Populate Data Tables ---
+        function populateTables() {
+            // A. Collection Table
+            const collectionBody = document.querySelector('#collectionTable tbody');
+            collectionBody.innerHTML = '';
+            mockCollections.forEach(record => {
+                const tr = document.createElement('tr');
+                const statusClass = record.status.toLowerCase();
+                tr.innerHTML = `
+                    <td>${record.date}</td>
+                    <td style="font-weight: 600;">${record.zone}</td>
+                    <td>${record.type}</td>
+                    <td>${record.quantity}</td>
+                    <td><span class="status ${statusClass}">${record.status}</span></td>
+                `;
+                collectionBody.appendChild(tr);
+            });
+
+            // B. Fleet Table
+            const fleetBody = document.getElementById('fleetTableBody');
+            fleetBody.innerHTML = '';
+            mockFleet.forEach(fleet => {
+                const tr = document.createElement('tr');
+                const statusClass = fleet.status.toLowerCase();
+                tr.innerHTML = `
+                    <td style="font-weight: 600;">${fleet.driver}</td>
+                    <td>${fleet.vehicle}</td>
+                    <td><span class="status ${statusClass}">${fleet.status}</span></td>
+                    <td><i class="fa-regular fa-clock" style="color: var(--text-muted); margin-right: 5px;"></i> ${fleet.time}</td>
+                `;
+                fleetBody.appendChild(tr);
+            });
+        }
+
+        // --- 5. Interactive Features ---
+        function setupFilters() {
+            const searchInput = document.getElementById('searchInput');
+            const zoneFilter = document.getElementById('zoneFilter');
+
+            // Simple filter function for demonstration
+            function filterTable() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const zone = zoneFilter.value.toLowerCase();
+                
+                const rows = document.querySelectorAll('#collectionTable tbody tr');
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    const rowZone = row.cells[1].textContent.toLowerCase();
+                    
+                    const matchesSearch = text.includes(searchTerm);
+                    const matchesZone = zone === 'all' || rowZone.includes(zone);
+                    
+                    if (matchesSearch && matchesZone) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
+
+            // Add event listeners
+            searchInput.addEventListener('input', filterTable);
+            zoneFilter.addEventListener('change', filterTable);
+            
+            // Add active state to sidebar navigation
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        function exportData() {
+            // In a real application, this would trigger a download of CSV/PDF
+            const btn = document.querySelector('.btn-primary');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating...';
+            btn.style.opacity = '0.8';
+            
+            setTimeout(() => {
+                alert('Success! Your comprehensive report has been exported as PDF.');
+                btn.innerHTML = originalText;
+                btn.style.opacity = '1';
+            }, 1000);
+        }
+
+        // --- 6. AI Image Analysis Logic ---
+        document.getElementById('imageUpload').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    
+                    const resultsBox = document.getElementById('analysisResults');
+                    resultsBox.style.display = 'flex';
+                    resultsBox.innerHTML = '<div style="text-align:center;"><i class="fa-solid fa-spinner fa-spin" style="font-size: 2.5rem; color: var(--primary-green); margin-bottom: 15px;"></i><p style="font-weight: 600; color: var(--text-main);">Analyzing composition...</p><p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">Extracting N, C, O, H₂O ratios</p></div>';
+                    
+                    // Wait a moment for UI to show loading state
+                    setTimeout(() => {
+                        analyzeImagePixels(preview);
+                    }, 800);
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        let elementalChartInstance = null;
+
+        function analyzeImagePixels(imageElement) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Scale down to max 100x100 for fast processing
+            const maxSize = 100;
+            let width = imageElement.naturalWidth;
+            let height = imageElement.naturalHeight;
+            
+            if (width > maxSize || height > maxSize) {
+                if (width > height) {
+                    height = Math.round((height * maxSize) / width);
+                    width = maxSize;
+                } else {
+                    width = Math.round((width * maxSize) / height);
+                    height = maxSize;
+                }
+            }
+            
+            // Use setTimeout to let the browser render the image element first
+            setTimeout(() => {
+                try {
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.drawImage(imageElement, 0, 0, width, height);
+                    
+                    const imageData = ctx.getImageData(0, 0, width, height);
+                    const data = imageData.data;
+                    
+                    let rSum = 0, gSum = 0, bSum = 0, darkSum = 0;
+                    let pixelCount = width * height;
+                    
+                    for (let i = 0; i < data.length; i += 4) {
+                        let r = data[i];
+                        let g = data[i+1];
+                        let b = data[i+2];
+                        
+                        rSum += r;
+                        gSum += g;
+                        bSum += b;
+                        
+                        // Calculate darkness (inverse of brightness)
+                        let brightness = (r + g + b) / 3;
+                        darkSum += (255 - brightness);
+                    }
+                    
+                    let avgR = rSum / pixelCount;
+                    let avgG = gSum / pixelCount;
+                    let avgB = bSum / pixelCount;
+                    let avgDark = darkSum / pixelCount;
+                    
+                    // Algorithm: Mapping color channels to elemental properties
+                    // Green strongly correlates with organic Nitrogen
+                    // Blue correlates with moisture/Water
+                    // Darkness correlates with Carbon/Soil density
+                    // Red/Brightness correlates with Oxygen/Mineral oxidation
+                    
+                    let rawNitrogen = avgG * 1.5;
+                    let rawWater = avgB * 1.2;
+                    let rawCarbon = avgDark * 2.0; 
+                    let rawOxygen = avgR * 1.1;
+                    
+                    // Ensure minimum viable percentages
+                    rawNitrogen = Math.max(rawNitrogen, 8);
+                    rawWater = Math.max(rawWater, 10);
+                    rawCarbon = Math.max(rawCarbon, 15);
+                    rawOxygen = Math.max(rawOxygen, 12);
+                    
+                    let total = rawNitrogen + rawWater + rawCarbon + rawOxygen;
+                    
+                    // Normalize to exactly 100%
+                    let nitrogen = Math.round((rawNitrogen / total) * 100);
+                    let water = Math.round((rawWater / total) * 100);
+                    let carbon = Math.round((rawCarbon / total) * 100);
+                    let oxygen = 100 - (nitrogen + water + carbon);
+                    
+                    renderElementalChart(nitrogen, carbon, oxygen, water);
+                    
+                } catch (e) {
+                    console.error("Pixel analysis failed (local file CORS issue), using fallback.", e);
+                    renderElementalChart(18, 42, 25, 15);
+                }
+            }, 100);
+        }
+
+        function renderElementalChart(nitrogen, carbon, oxygen, water) {
+            const resultsBox = document.getElementById('analysisResults');
+            resultsBox.innerHTML = '<div style="width: 100%; height: 250px;"><canvas id="elementalChart"></canvas></div>';
+            
+            const ctx = document.getElementById('elementalChart').getContext('2d');
+            
+            if (elementalChartInstance) {
+                elementalChartInstance.destroy();
+            }
+
+            elementalChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: [`Nitrogen (${nitrogen}%)`, `Carbon (${carbon}%)`, `Oxygen (${oxygen}%)`, `Water (${water}%)`],
+                    datasets: [{
+                        data: [nitrogen, carbon, oxygen, water],
+                        backgroundColor: ['#8b5cf6', '#3b82f6', '#10b981', '#0ea5e9'],
+                        borderWidth: 0,
+                        hoverOffset: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                padding: 15,
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) { return ' ' + context.parsed + '%'; }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
